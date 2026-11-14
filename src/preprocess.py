@@ -88,7 +88,14 @@ def get_augmentation():
     """Flip, rotation (~20 deg), zoom, contrast."""
     global _AUG
     if _AUG is None:
-        import tensorflow as tf
+        try:
+            tf = __import__("tensorflow")
+        except ImportError as exc:
+            raise ImportError(
+                "TensorFlow is required for image augmentation. "
+                "Install it in the active environment (for example: `pip install tensorflow`)."
+            ) from exc
+
         _AUG = tf.keras.Sequential([
             tf.keras.layers.RandomFlip("horizontal"),
             tf.keras.layers.RandomRotation(0.06),
