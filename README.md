@@ -30,3 +30,65 @@ Dataset Details:
 - Purpose: Image Classification
 - Categories: Based on the available dataset.
 - Usage: Training, Validation and Testing.
+5. Project Folder Structure
+
+image-classifier/
+│
+├── api/
+├── dashboard/
+├── docs/
+├── models/
+├── notebooks/
+├── src/
+├── venv/
+│
+├── .gitignore
+├── README.md
+└── requirements.txt
+## 6. Installation and Setup Steps
+
+Follow these steps to install and run the project:
+
+1. Install Python on your system.
+2. Clone the project repository.
+3. Open the project folder in VS Code.
+4. Create a virtual environment.
+5. Activate the virtual environment.
+6. Install the required dependencies using:
+
+   pip install -r requirements.txt
+   ## 7. Results and Output
+
+The system allows users to upload images and get predicted results.
+
+The output includes:
+- Uploaded image.
+- Predicted image category.
+- Prediction result displayed on the dashboard.
+## 8. Future Improvements
+
+- Improve image classification accuracy.
+- Add more image categories.
+- Improve the user interface.
+- Support more image formats.
+- Make the system faster and more efficient.
+API Testing
+
+The Image Classifier API was tested using FastAPI Swagger UI.
+
+Test 1: GET /
+
+- Purpose: Check whether the API is running.
+- Result: Successful response.
+- Status Code: 200 OK.
+
+Test 2: POST /predict
+
+- Purpose: Test image upload and prediction response.
+- Input: bottle.jpg
+- Result: Successful response.
+- Status Code: 200 OK.
+- Dummy Mode: True.
+
+Note: The model file was not available during testing, so the API returned a dummy prediction.
+
