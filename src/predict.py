@@ -48,17 +48,35 @@ def load_model(model_path: str | Path | None = None):
 
 def _to_rgb(image: Image.Image | np.ndarray | str | Path) -> Image.Image:
     if isinstance(image, (str, Path)):
-        with Image.open(image) as opened:
-            return opened.convert("RGB")
+        try:
+            with Image.open(image) as opened:
+                return opened.convert("RGB")
+        except (FileNotFoundError, OSError, ValueError) as exc:
+            raise ValueError(f"Could not open image: {image}") from exc
+
     if isinstance(image, np.ndarray):
-        array = image
+        array = np.asarray(image)
+        if array.size == 0:
+            raise ValueError("Image array is empty")
         if array.ndim == 2:
             array = np.stack([array, array, array], axis=-1)
-        if np.issubdtype(array.dtype, np.floating) and float(np.nanmax(array)) <= 1.0:
-            array = array * 255.0
+        elif array.ndim == 3 and array.shape[-1] == 1:
+            array = np.repeat(array, 3, axis=-1)
+        elif array.ndim == 3 and array.shape[-1] not in (3, 4):
+            raise ValueError(f"Unsupported image array shape: {array.shape}")
+
+        if np.issubdtype(array.dtype, np.floating):
+            if np.isnan(array).all():
+                raise ValueError("Image array contains only NaN values")
+            if np.nanmax(array) <= 1.0:
+                array = array * 255.0
+        array = np.nan_to_num(array, nan=0.0, posinf=255.0, neginf=0.0)
         array = np.clip(array, 0, 255).astype(np.uint8)
         return Image.fromarray(array).convert("RGB")
-    return image.convert("RGB")
+
+    if hasattr(image, "convert"):
+        return image.convert("RGB")
+    raise TypeError(f"Unsupported image type: {type(image).__name__}")
 
 
 def _preprocess_image(image: Image.Image | np.ndarray | str | Path) -> np.ndarray:
@@ -74,7 +92,11 @@ def classify_image(image: Image.Image | np.ndarray | str | Path, model=None):
     """Predict class probabilities for a single image."""
     class_names = load_class_names()
     model = model or load_model()
-    batch = np.expand_dims(_preprocess_image(image), axis=0)
+
+    try:
+        batch = np.expand_dims(_preprocess_image(image), axis=0)
+    except (TypeError, ValueError, OSError):
+        raise ValueError("Could not preprocess the image") from None
 
     if model is not None:
         probs = np.asarray(model.predict(batch, verbose=0), dtype=np.float32).reshape(-1)

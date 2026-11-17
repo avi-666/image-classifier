@@ -20,10 +20,20 @@ st.write("Upload a single image to get the top predictions from the trained mode
 
 uploaded = st.file_uploader("Choose an image", type=["png", "jpg", "jpeg", "bmp", "webp"])
 if uploaded is not None:
-    image = Image.open(uploaded).convert("RGB")
+    try:
+        image = Image.open(uploaded).convert("RGB")
+    except (OSError, ValueError):
+        st.error("Please upload a valid image file.")
+        st.stop()
+
     st.image(image, caption="Uploaded image", use_container_width=True)
 
-    result = classify_image(image)
+    try:
+        result = classify_image(image)
+    except ValueError:
+        st.error("The uploaded image could not be processed. Please try a different image.")
+        st.stop()
+
     st.subheader("Prediction")
     st.metric(label="Predicted class", value=result["prediction"])
     st.metric(label="Confidence", value=f"{result['confidence']:.3%}")
