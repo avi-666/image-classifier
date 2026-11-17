@@ -112,9 +112,12 @@ def augment(images):
 
 # ---------- Preprocess one new image (for testing / prediction) ----------
 def preprocess_image(path):
-    """Returns float32 array of shape (1, 224, 224, 3), values in 0-1."""
+    """Returns float32 array of shape (1, 224, 224, 3), values in 0-255.
+
+    The saved model applies its own rescaling layer, so pixels stay unscaled.
+    """
     img = Image.open(path).convert("RGB").resize(SIZE)
-    arr = np.asarray(img, dtype="float32") / 255.0
+    arr = np.asarray(img, dtype="float32")
     return np.expand_dims(arr, axis=0)
 
 

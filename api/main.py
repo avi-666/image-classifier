@@ -1,28 +1,46 @@
 """FastAPI prediction service for the image classifier."""
+from __future__ import annotations
+
 import io
+import sys
 from pathlib import Path
 
-import numpy as np
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from PIL import Image
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-MODEL_PATH = Path("models/best_model.keras")
+from fastapi import FastAPI, File, HTTPException, UploadFile  # pyright: ignore[reportMissingImports, reportUnknownVariableType]
+from PIL import Image, UnidentifiedImageError  # pyright: ignore[reportMissingImports]
+
+from src.predict import classify_image
+
+MODEL_PATH = ROOT / "models" / "best_model.keras"
 CLASSES = ["cardboard", "glass", "metal", "paper", "plastic", "trash"]
 IMG_SIZE = (224, 224)
 
 app = FastAPI(title="Image Classifier API")
 
-# Model file maujood ho to load karo, warna dummy mode mein chalao
-model = None
+MODEL = None
 if MODEL_PATH.exists():
-    import tensorflow as tf
-    model = tf.keras.models.load_model(MODEL_PATH)
+    try:
+        import tensorflow as tf  # pyright: ignore[reportMissingModuleSource]
+    except ImportError:
+        tf = None
+
+    if tf is not None:
+        try:
+            MODEL = tf.keras.models.load_model(MODEL_PATH)
+        except (OSError, ValueError, TypeError):
+            MODEL = None
 
 
 @app.get("/")
 def home():
-    return {"message": "Image Classifier API is running",
-            "model_loaded": model is not None}
+    return {
+        "message": "Image Classifier API is running",
+        "model_loaded": MODEL is not None,
+        "classes": CLASSES,
+    }
 
 
 @app.post("/predict")
@@ -32,21 +50,13 @@ async def predict(file: UploadFile = File(...)):
 
     try:
         image = Image.open(io.BytesIO(await file.read())).convert("RGB")
-    except Exception:
-        raise HTTPException(status_code=400, detail="Could not read the image")
+    except (UnidentifiedImageError, OSError, ValueError):
+        raise HTTPException(status_code=400, detail="Could not read the image") from None
 
-    image = image.resize(IMG_SIZE)
-    batch = np.expand_dims(np.array(image), 0)
-
-    if model is not None:
-        probs = model.predict(batch)[0]
-    else:
-        probs = np.random.dirichlet(np.ones(len(CLASSES)))  # dummy output
-
-    top3 = np.argsort(probs)[::-1][:3]
+    result = classify_image(image, model=MODEL)
     return {
-        "prediction": CLASSES[int(top3[0])],
-        "confidence": float(probs[top3[0]]),
-        "top3": [{"class": CLASSES[int(i)], "confidence": float(probs[i])} for i in top3],
-        "dummy_mode": model is None,
+        "prediction": result["prediction"],
+        "confidence": result["confidence"],
+        "top3": result["top3"],
+        "dummy_mode": result["dummy_mode"],
     }
