@@ -36,3 +36,52 @@ The API is working successfully. However, the trained model file was not availab
 
 - Actual model prediction testing.
 - Dashboard testing after dashboard code is added.
+3. Dashboard Testing
+
+The Streamlit dashboard was tested using a plastic water bottle image.
+
+Test Case 3: Dashboard Image Upload
+
+- Application: Streamlit Dashboard
+- Input: Plastic water bottle image
+- Purpose: To check image uploading and prediction display.
+- Expected Result: Dashboard should accept the image and display prediction results.
+- Actual Result: Image was uploaded successfully and prediction results were displayed.
+- Predicted Class: trash
+- Confidence: 16.667%
+- Top 3 Predictions: trash, plastic, paper
+- Status: Passed (Dashboard upload test only)
+
+Testing Observation
+
+The dashboard successfully accepted the image and displayed prediction results. However, the trained model file was not available during testing. Therefore, actual image classification is still pending.
+## Latest Testing Results (18 November 2026)
+
+### 1. Dashboard Testing
+- Uploaded a plastic bottle image successfully.
+- Prediction results displayed on the dashboard.
+- Top 3 predictions were displayed.
+
+### 2. API Testing
+
+**GET /** 
+- Status: 200 OK
+- Result: Image Classifier API is running.
+- Model Loaded: True
+
+**POST /predict**
+- Status: 200 OK
+- Predicted Class: Plastic
+- Confidence: 97.09%
+- Dummy Mode: False
+
+**Top 3 Predictions:**
+1. Plastic – 97.09%
+2. Glass – 1.27%
+3. Trash – 0.76%
+
+### 3. Testing Status
+- Dashboard Testing: Successful
+- GET API Testing: Successful
+- POST API Testing: Successful
+- Actual Model Prediction: Successful
