@@ -222,6 +222,7 @@ __marimo__/
 
 data/
 models/*.keras
+!models/best_model.keras
 models/*.h5
 venv/
 .env

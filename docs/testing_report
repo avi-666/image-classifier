@@ -1,0 +1,38 @@
+Testing Report
+
+Project Name
+
+AI-Based Smart Prediction System – Image Classification
+
+1. API Testing
+
+The API was tested using FastAPI Swagger UI.
+
+Test Case 1: Home API
+
+- Endpoint: GET /
+- Purpose: To check whether the API is running.
+- Expected Result: API should return a running message.
+- Actual Result: API returned a successful response.
+- Status Code: 200 OK
+- Status: Passed
+
+Test Case 2: Image Prediction API
+
+- Endpoint: POST /predict
+- Input File: bottle.jpg
+- Purpose: To test image uploading and prediction response.
+- Expected Result: API should accept the image and return a prediction response.
+- Actual Result: API accepted the image and returned a response.
+- Status Code: 200 OK
+- Dummy Mode: True
+- Status: Passed (API upload test only)
+
+2. Testing Observation
+
+The API is working successfully. However, the trained model file was not available during testing. Therefore, the API generated a dummy prediction instead of an actual image classification result.
+
+3. Pending Tests
+
+- Actual model prediction testing.
+- Dashboard testing after dashboard code is added.
