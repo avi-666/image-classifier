@@ -1,4 +1,4 @@
-﻿"""FastAPI prediction service for the image classifier."""
+"""FastAPI prediction service for the image classifier."""
 from __future__ import annotations
 
 import io
@@ -48,7 +48,7 @@ def home() -> dict[str, Any]:
 
 
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)) -> dict[str, Any]:
+async def predict(file: UploadFile = File(...)) -> dict[str, Any]:  # noqa: B008
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Please upload an image file")
 

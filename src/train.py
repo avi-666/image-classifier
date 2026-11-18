@@ -17,7 +17,7 @@ EPOCHS = 10
 
 def load_data():
     """Load train/val/test sets. Class order is alphabetical by folder name."""
-    kwargs = dict(image_size=IMG_SIZE, batch_size=BATCH_SIZE, label_mode="int")
+    kwargs = {"image_size": IMG_SIZE, "batch_size": BATCH_SIZE, "label_mode": "int"}
     train = tf.keras.utils.image_dataset_from_directory(
         DATA_DIR / "train", shuffle=True, seed=42, **kwargs)
     val = tf.keras.utils.image_dataset_from_directory(
