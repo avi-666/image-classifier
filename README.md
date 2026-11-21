@@ -1,94 +1,187 @@
-# image-classifier
-AI-Based Smart Prediction System - Image Classification
-AI-Based Smart Prediction System – Image Classification
+# AI-Based Smart Image Classification System
 
-1. Project Introduction
+## 1. Project Introduction
 
-The AI-Based Smart Prediction System is an image classification project that uses Artificial Intelligence and Machine Learning techniques to identify and classify images into different categories.
+The AI-Based Smart Image Classification System is a machine learning project that automatically identifies and classifies uploaded images into different categories using a trained deep learning model.
 
-The system allows users to upload images and get predicted results through an interactive dashboard.
+The system provides predictions through a user-friendly Streamlit dashboard connected to a FastAPI backend.
 
-2. Problem Statement
+## 2. Problem Statement
 
-Identifying and classifying images manually can be time-consuming and difficult when dealing with large numbers of images.
+Manually identifying and classifying images can be time-consuming, especially when working with large datasets.
 
-This project aims to develop an automated image classification system that can analyze uploaded images and predict their categories accurately.
+This project aims to automate image classification and provide quick prediction results using Artificial Intelligence and Machine Learning techniques.
 
-3. Project Objective
+## 3. Project Objectives
 
 - To develop an AI-based image classification system.
-- To classify images automatically.
-- To provide predictions through a user-friendly dashboard.
-- To test the system using different images.
-## 3. Dataset Information
+- To classify images automatically using a trained model.
+- To provide predictions through an interactive dashboard.
+- To display prediction confidence and top 3 results.
+- To connect the machine learning model with a FastAPI backend.
 
-The dataset contains images used for training and testing the image classification system.
+## 4. Dataset Information
 
-Dataset Details:
-- Dataset Type: Image Dataset
-- Data Format: Images
-- Purpose: Image Classification
-- Categories: Based on the available dataset.
-- Usage: Training, Validation and Testing.
-5. Project Folder Structure
+The project uses an image dataset for training, validation, and testing.
 
+The model classifies images into six categories:
+
+- Cardboard
+- Glass
+- Metal
+- Paper
+- Plastic
+- Trash
+
+## 5. Technologies Used
+
+- Python
+- TensorFlow
+- Scikit-learn
+- NumPy
+- Pandas
+- Matplotlib
+- FastAPI
+- Streamlit
+- Pillow
+- HTTPX
+
+## 6. Project Folder Structure
+
+```text
 image-classifier/
 │
 ├── api/
 ├── dashboard/
+├── data/
 ├── docs/
 ├── models/
 ├── notebooks/
 ├── src/
-├── venv/
 │
 ├── .gitignore
 ├── README.md
-└── requirements.txt
-## 6. Installation and Setup Steps
+├── requirements.txt
+├── show_results.py
+├── confusion_matrix.png
+└── model_accuracy.png
+```
 
-Follow these steps to install and run the project:
+## 7. Installation and Setup
 
-1. Install Python on your system.
-2. Clone the project repository.
-3. Open the project folder in VS Code.
-4. Create a virtual environment.
-5. Activate the virtual environment.
-6. Install the required dependencies using:
+### Step 1: Clone the Repository
 
-   pip install -r requirements.txt
-   ## 7. Results and Output
+```bash
+git clone https://github.com/avi-666/image-classifier.git
+```
 
-The system allows users to upload images and get predicted results.
+### Step 2: Open Project Folder
 
-The output includes:
+```bash
+cd image-classifier
+```
+
+### Step 3: Create Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### Step 4: Activate Virtual Environment (Windows)
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### Step 5: Install Dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## 8. Running the Project
+
+The project uses FastAPI for the backend and Streamlit for the dashboard.
+
+### Step 1: Start FastAPI Server
+
+Open the first terminal and run:
+
+```bash
+python -m uvicorn api.main:app --reload
+```
+
+API URL:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Step 2: Open API Documentation
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Step 3: Start Streamlit Dashboard
+
+Open a second terminal and run:
+
+```bash
+python -m streamlit run dashboard/app.py
+```
+
+Dashboard URL:
+
+```text
+http://localhost:8501
+```
+
+## 9. Results and Output
+
+The system allows users to upload images and receive predictions from the trained model.
+
+The dashboard displays:
+
 - Uploaded image.
 - Predicted image category.
-- Prediction result displayed on the dashboard.
-## 8. Future Improvements
+- Model confidence percentage.
+- Top 3 prediction results.
+- Confidence comparison chart.
 
-- Improve image classification accuracy.
+## 10. API Testing
+
+The FastAPI application was tested using Swagger UI.
+
+### Test 1: GET /
+
+- Purpose: Check API availability.
+- Result: Successful response.
+- Status Code: 200 OK.
+- Model Loaded: True.
+
+### Test 2: POST /predict
+
+- Purpose: Upload an image and receive a prediction.
+- Input: Image file.
+- Result: Successful prediction response.
+- Status Code: 200 OK.
+- Dummy Mode: False.
+
+The API successfully uses the trained model for image predictions.
+
+## 11. Future Improvements
+
+- Improve model prediction accuracy.
 - Add more image categories.
-- Improve the user interface.
-- Support more image formats.
-- Make the system faster and more efficient.
-API Testing
+- Increase dataset size.
+- Improve dashboard design.
+- Optimize model performance.
+- Deploy the application online.
 
-The Image Classifier API was tested using FastAPI Swagger UI.
+## 12. Conclusion
 
-Test 1: GET /
+The AI-Based Smart Image Classification System demonstrates how Artificial Intelligence and Deep Learning can be used to classify images automatically.
 
-- Purpose: Check whether the API is running.
-- Result: Successful response.
-- Status Code: 200 OK.
-
-Test 2: POST /predict
-
-- Purpose: Test image upload and prediction response.
-- Input: bottle.jpg
-- Result: Successful response.
-- Status Code: 200 OK.
-- Dummy Mode: True.
-
-Note: The model file was not available during testing, so the API returned a dummy prediction.
-
+The project integrates TensorFlow, FastAPI, and Streamlit to provide an interactive image classification application.
+git status
