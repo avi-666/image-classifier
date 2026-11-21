@@ -1,5 +1,5 @@
 
-"""Streamlit dashboard connected to the Image Classifier API."""
+"""Professional Streamlit dashboard for the Image Classifier."""
 import io
 
 import httpx
@@ -9,13 +9,22 @@ from PIL import Image
 
 API_URL = "http://127.0.0.1:8000/predict"
 
-st.set_page_config(page_title="Image Classifier", page_icon="🖼️")
+st.set_page_config(
+    page_title="Image Classifier",
+    page_icon="🖼️",
+    layout="wide"
+)
 
-st.title("Image Classifier Dashboard")
-st.write("Upload an image to get predictions from the trained model.")
+st.title("🖼️ Image Classification System")
+st.write(
+    "Upload an image and let the trained AI model "
+    "identify its category."
+)
+
+st.divider()
 
 uploaded = st.file_uploader(
-    "Choose an image",
+    "Upload your image",
     type=["png", "jpg", "jpeg", "bmp", "webp"]
 )
 
@@ -28,62 +37,85 @@ if uploaded is not None:
         st.error("Please upload a valid image file.")
         st.stop()
 
-    st.image(image, caption="Uploaded image", use_container_width=True)
+    left, right = st.columns(2)
 
-    with st.spinner("Getting prediction from API..."):
-        try:
-            response = httpx.post(
-                API_URL,
-                files={
-                    "file": (
-                        uploaded.name,
-                        image_bytes,
-                        uploaded.type or "application/octet-stream"
-                    )
-                },
-                timeout=60.0
-            )
-            response.raise_for_status()
-            result = response.json()
+    with left:
+        st.subheader("Uploaded Image")
+        st.image(image, use_container_width=True)
 
-        except httpx.HTTPStatusError as exc:
-            st.error(f"API error: {exc.response.text}")
-            st.stop()
+    with right:
+        st.subheader("Prediction Results")
 
-        except httpx.RequestError:
-            st.error(
-                "Could not connect to API. "
-                "Please make sure FastAPI server is running."
-            )
-            st.stop()
+        with st.spinner("AI model is analyzing your image..."):
+            try:
+                response = httpx.post(
+                    API_URL,
+                    files={
+                        "file": (
+                            uploaded.name,
+                            image_bytes,
+                            uploaded.type or "application/octet-stream"
+                        )
+                    },
+                    timeout=60.0
+                )
+                response.raise_for_status()
+                result = response.json()
 
-    st.subheader("Prediction")
+            except httpx.HTTPStatusError as exc:
+                st.error(f"API error: {exc.response.text}")
+                st.stop()
 
-    st.metric(
-        label="Predicted class",
-        value=result["prediction"]
-    )
+            except httpx.RequestError:
+                st.error(
+                    "Could not connect to API. "
+                    "Please make sure FastAPI is running."
+                )
+                st.stop()
 
-    st.metric(
-        label="Confidence",
-        value=f"{result['confidence']:.3%}"
-    )
+        st.success("Prediction completed successfully!")
 
-    st.write("Top 3 predictions:")
+        st.metric(
+            "Predicted Category",
+            result["prediction"].title()
+        )
+
+        st.metric(
+            "Model Confidence",
+            f"{result['confidence']:.2%}"
+        )
+
+        st.caption(
+            "Actual trained model"
+            if not result["dummy_mode"]
+            else "Demo prediction mode"
+        )
+
+    st.divider()
+
+    st.subheader("Top 3 Predictions")
 
     top3 = result["top3"]
 
-    chart_data = {
-        "Class": [item["class"] for item in top3],
+    chart_data = pd.DataFrame({
+        "Class": [item["class"].title() for item in top3],
         "Confidence (%)": [
             item["confidence"] * 100 for item in top3
         ]
-    }
-
-    df = pd.DataFrame(chart_data)
+    })
 
     st.bar_chart(
-        df,
+        chart_data,
         x="Class",
         y="Confidence (%)"
     )
+
+else:
+    st.info("Please upload an image to start classification.")
+
+st.divider()
+
+st.caption(
+    "Image Classification System | Powered by TensorFlow, "
+    "FastAPI and Streamlit"
+)
