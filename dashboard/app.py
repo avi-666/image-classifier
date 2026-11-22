@@ -1,4 +1,6 @@
+
 """Professional Streamlit dashboard for the Image Classifier with FastAPI integration."""
+
 import io
 import os
 
@@ -7,7 +9,11 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
-DEFAULT_API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000/predict")
+
+DEFAULT_API_URL = os.environ.get(
+    "API_URL",
+    "http://127.0.0.1:8000/predict"
+)
 
 st.set_page_config(
     page_title="Image Classifier",
@@ -16,6 +22,7 @@ st.set_page_config(
 )
 
 st.title("🖼️ Image Classification System")
+
 st.write(
     "Upload an image and let the trained AI model "
     "identify its category."
@@ -23,6 +30,7 @@ st.write(
 
 # Sidebar configuration
 st.sidebar.header("⚙️ Configuration")
+
 api_url = st.sidebar.text_input(
     "FastAPI Predict URL:",
     value=DEFAULT_API_URL,
@@ -32,13 +40,18 @@ api_url = st.sidebar.text_input(
 # Test API connectivity
 try:
     health_url = api_url.rsplit("/predict", 1)[0] + "/"
+
     r = httpx.get(health_url, timeout=2.0)
+
     if r.status_code == 200 and r.json().get("model_loaded"):
         st.sidebar.success("🟢 API Connected & Model Loaded")
     else:
         st.sidebar.warning("🟡 API Responded (Check model status)")
+
 except (httpx.HTTPError, OSError):
-    st.sidebar.info("ℹ️ Local/Remote API (Ensure FastAPI server is running)")
+    st.sidebar.info(
+        "ℹ️ Local/Remote API (Ensure FastAPI server is running)"
+    )
 
 st.divider()
 
@@ -48,10 +61,14 @@ uploaded = st.file_uploader(
 )
 
 if uploaded is not None:
+
     image_bytes = uploaded.getvalue()
 
     try:
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        image = Image.open(
+            io.BytesIO(image_bytes)
+        ).convert("RGB")
+
     except (OSError, ValueError):
         st.error("Please upload a valid image file.")
         st.stop()
@@ -60,12 +77,13 @@ if uploaded is not None:
 
     with left:
         st.subheader("Uploaded Image")
-        st.image(image, use_container_width=True)
+        st.image(image, width=350)
 
     with right:
         st.subheader("Prediction Results")
 
         with st.spinner("AI model is analyzing your image..."):
+
             try:
                 response = httpx.post(
                     api_url,
@@ -78,6 +96,7 @@ if uploaded is not None:
                     },
                     timeout=60.0,
                 )
+
                 response.raise_for_status()
                 result = response.json()
 
@@ -88,7 +107,8 @@ if uploaded is not None:
             except httpx.RequestError:
                 st.error(
                     "Could not connect to API. "
-                    "Please make sure FastAPI is running (python -m uvicorn api.main:app)."
+                    "Please make sure FastAPI is running "
+                    "(python -m uvicorn api.main:app)."
                 )
                 st.stop()
 
@@ -117,38 +137,31 @@ if uploaded is not None:
     top3 = result["top3"]
 
     chart_data = pd.DataFrame({
-        "Class": [item["class"].title() for item in top3],
-        "Confidence (%)": [
-<<<<<<< HEAD
-            item["confidence"] * 100 for item in top3
+        "Class": [
+            item["class"].title() for item in top3
         ],
-=======
-    round(item["confidence"] * 100, 2) for item in top3
-]
->>>>>>> 601bbe71 (Improve dashboard chart and API integration)
+        "Confidence (%)": [
+            round(item["confidence"] * 100, 2)
+            for item in top3
+        ],
     })
 
     chart_data = chart_data.sort_values(
         by="Confidence (%)",
-        ascending=True
+        ascending=True,
     )
 
     st.bar_chart(
         chart_data,
-<<<<<<< HEAD
-        x="Class",
-        y="Confidence (%)",
-=======
         x="Confidence (%)",
         y="Class",
         horizontal=True,
-        height=250
+        height=250,
     )
 
     st.caption(
         "The chart shows the confidence score "
         "of the top 3 predicted categories."
->>>>>>> 601bbe71 (Improve dashboard chart and API integration)
     )
 
 else:
