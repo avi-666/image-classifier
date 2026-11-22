@@ -220,13 +220,11 @@ __marimo__/
 .streamlit/secrets.toml
 
 
-data/
 models/*.keras
 !models/best_model.keras
 models/*.h5
 venv/
 .env
-data/
 processed.zip
 venv/
 __pycache__/
