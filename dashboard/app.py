@@ -1,18 +1,18 @@
-
-"""Professional Streamlit dashboard for the Image Classifier."""
+"""Professional Streamlit dashboard for the Image Classifier with FastAPI integration."""
 import io
+import os
 
 import httpx
 import pandas as pd
 import streamlit as st
 from PIL import Image
 
-API_URL = "http://127.0.0.1:8000/predict"
+DEFAULT_API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000/predict")
 
 st.set_page_config(
     page_title="Image Classifier",
     page_icon="🖼️",
-    layout="wide"
+    layout="wide",
 )
 
 st.title("🖼️ Image Classification System")
@@ -21,11 +21,30 @@ st.write(
     "identify its category."
 )
 
+# Sidebar configuration
+st.sidebar.header("⚙️ Configuration")
+api_url = st.sidebar.text_input(
+    "FastAPI Predict URL:",
+    value=DEFAULT_API_URL,
+    help="FastAPI endpoint URL for predictions.",
+)
+
+# Test API connectivity
+try:
+    health_url = api_url.rsplit("/predict", 1)[0] + "/"
+    r = httpx.get(health_url, timeout=2.0)
+    if r.status_code == 200 and r.json().get("model_loaded"):
+        st.sidebar.success("🟢 API Connected & Model Loaded")
+    else:
+        st.sidebar.warning("🟡 API Responded (Check model status)")
+except (httpx.HTTPError, OSError):
+    st.sidebar.info("ℹ️ Local/Remote API (Ensure FastAPI server is running)")
+
 st.divider()
 
 uploaded = st.file_uploader(
     "Upload your image",
-    type=["png", "jpg", "jpeg", "bmp", "webp"]
+    type=["png", "jpg", "jpeg", "bmp", "webp"],
 )
 
 if uploaded is not None:
@@ -49,15 +68,15 @@ if uploaded is not None:
         with st.spinner("AI model is analyzing your image..."):
             try:
                 response = httpx.post(
-                    API_URL,
+                    api_url,
                     files={
                         "file": (
                             uploaded.name,
                             image_bytes,
-                            uploaded.type or "application/octet-stream"
+                            uploaded.type or "application/octet-stream",
                         )
                     },
-                    timeout=60.0
+                    timeout=60.0,
                 )
                 response.raise_for_status()
                 result = response.json()
@@ -69,7 +88,7 @@ if uploaded is not None:
             except httpx.RequestError:
                 st.error(
                     "Could not connect to API. "
-                    "Please make sure FastAPI is running."
+                    "Please make sure FastAPI is running (python -m uvicorn api.main:app)."
                 )
                 st.stop()
 
@@ -77,12 +96,12 @@ if uploaded is not None:
 
         st.metric(
             "Predicted Category",
-            result["prediction"].title()
+            result["prediction"].title(),
         )
 
         st.metric(
             "Model Confidence",
-            f"{result['confidence']:.2%}"
+            f"{result['confidence']:.2%}",
         )
 
         st.caption(
@@ -101,13 +120,13 @@ if uploaded is not None:
         "Class": [item["class"].title() for item in top3],
         "Confidence (%)": [
             item["confidence"] * 100 for item in top3
-        ]
+        ],
     })
 
     st.bar_chart(
         chart_data,
         x="Class",
-        y="Confidence (%)"
+        y="Confidence (%)",
     )
 
 else:
