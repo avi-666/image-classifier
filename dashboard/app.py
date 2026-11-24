@@ -3,6 +3,7 @@
 
 import io
 import os
+import html
 
 import httpx
 import pandas as pd
@@ -20,6 +21,7 @@ st.set_page_config(
     layout="wide",
 )
 
+# Main heading
 st.title("🖼️ Image Classification System")
 
 st.write(
@@ -54,9 +56,31 @@ except (httpx.HTTPError, OSError):
 
 st.divider()
 
+# Modern Upload Box
+st.markdown(
+    """
+    <style>
+    [data-testid="stFileUploader"] {
+        background: #f7fbf8;
+        border: 2px dashed #22a06b;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    [data-testid="stFileUploader"] section {
+        background: transparent;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.subheader("📤 Upload Your Image")
+
 uploaded = st.file_uploader(
-    "Upload your image",
-    type=["png", "jpg", "jpeg", "bmp", "webp"],
+    "☁️ Drop your image here (JPG, PNG, WEBP)",
+    type=["jpg", "jpeg", "png", "webp"],
+    help="Choose or drag and drop an image file.",
 )
 
 if uploaded is not None:
@@ -75,11 +99,12 @@ if uploaded is not None:
     left, right = st.columns(2)
 
     with left:
-        st.subheader("Uploaded Image")
+        st.subheader("🖼️ Uploaded Image")
+
         st.image(image, width=350)
 
     with right:
-        st.subheader("Prediction Results")
+        st.subheader("📊 Prediction Results")
 
         with st.spinner("AI model is analyzing your image..."):
 
@@ -111,27 +136,103 @@ if uploaded is not None:
                 )
                 st.stop()
 
-        st.success("Prediction completed successfully!")
+        st.success("✅ Prediction completed successfully!")
 
-        st.metric(
-            "Predicted Category",
-            result["prediction"].title(),
+        # Get prediction details
+        prediction = str(result["prediction"]).strip()
+        category = prediction.title()
+
+        confidence = max(
+            0.0,
+            min(1.0, float(result["confidence"]))
         )
 
-        st.metric(
-            "Model Confidence",
-            f"{result['confidence']:.2%}",
+        safe_category = html.escape(category)
+
+        # Recycling tips based on predicted category
+        recycling_tips = {
+            "metal": "♻️ Rinse metal cans and place them in the metal recycling bin.",
+            "paper": "📄 Keep paper clean and dry before recycling.",
+            "cardboard": "📦 Flatten clean cardboard boxes before recycling.",
+            "plastic": "🧴 Rinse plastic containers and check local recycling rules.",
+            "glass": "🍾 Rinse glass bottles and jars before recycling.",
+            "trash": "🗑️ Separate non-recyclable waste and dispose of it properly.",
+        }
+
+        tip = recycling_tips.get(
+            prediction.lower(),
+            "♻️ Separate this item according to your local recycling guidelines."
         )
+
+        # Color-coded confidence bar
+        if confidence >= 0.75:
+            bar_color = "#16a34a"
+            confidence_label = "High Confidence"
+        elif confidence >= 0.50:
+            bar_color = "#f59e0b"
+            confidence_label = "Medium Confidence"
+        else:
+            bar_color = "#dc2626"
+            confidence_label = "Low Confidence"
+
+        # Result Cards
+        st.markdown("### 🎯 Classification Results")
+
+        card1, card2 = st.columns(2)
+
+        with card1:
+            with st.container(border=True):
+                st.markdown("### 🏷️ Predicted Category")
+                st.markdown(f"## {safe_category}")
+
+                st.markdown("**♻️ Recycling Tip**")
+                st.info(tip)
+
+        with card2:
+            with st.container(border=True):
+                st.markdown("### 🎯 Model Confidence")
+
+                st.markdown(
+                    f"## {confidence:.2%}"
+                )
+
+                st.markdown(
+                    f"""
+                    <div style="
+                        width: 100%;
+                        background-color: #e5e7eb;
+                        border-radius: 20px;
+                        height: 18px;
+                        overflow: hidden;
+                    ">
+                        <div style="
+                            width: {confidence * 100:.2f}%;
+                            background-color: {bar_color};
+                            height: 18px;
+                            border-radius: 20px;
+                        "></div>
+                    </div>
+                    <p style="
+                        color: {bar_color};
+                        font-weight: bold;
+                        margin-top: 8px;
+                    ">
+                        {confidence_label}
+                    </p>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
         st.caption(
-            "Actual trained model"
-            if not result["dummy_mode"]
-            else "Demo prediction mode"
+            "🤖 Actual trained model"
+            if not result.get("dummy_mode", False)
+            else "🧪 Demo prediction mode"
         )
 
     st.divider()
 
-    st.subheader("Top 3 Predictions")
+    # Top 3 Predictions Chart
+    st.subheader("📈 Top 3 Predictions")
 
     top3 = result["top3"]
 
@@ -226,7 +327,7 @@ if uploaded is not None:
                 st.info(f"Grad-CAM note: {e}")
 
 else:
-    st.info("Please upload an image to start classification.")
+    st.info("👆 Please upload an image to start classification.")
 
 st.divider()
 
