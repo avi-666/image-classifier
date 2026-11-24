@@ -84,7 +84,7 @@ def overlay_gradcam(
 
 
 def explain_prediction(
-    image_path: str | Path,
+    image: str | Path | Image.Image,
     model: Any | None = None,
 ) -> tuple[str, float, Image.Image]:
     """Generate prediction label, confidence, and Grad-CAM overlaid image."""
@@ -93,8 +93,14 @@ def explain_prediction(
         raise RuntimeError("Model could not be loaded for Grad-CAM explanation.")
 
     class_names = load_class_names()
-    with Image.open(image_path) as im:
-        orig = im.convert("RGB")
+    if isinstance(image, (str, Path)):
+        with Image.open(image) as im:
+            orig = im.convert("RGB")
+    elif isinstance(image, Image.Image):
+        orig = image.convert("RGB")
+    else:
+        raise TypeError(f"Unsupported image type: {type(image)}")
+
     resized = orig.resize(IMG_SIZE)
     img_arr = np.expand_dims(np.asarray(resized, dtype=np.float32), axis=0)
 
