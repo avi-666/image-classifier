@@ -1,4 +1,3 @@
-
 """Professional Streamlit dashboard for the Image Classifier with FastAPI integration."""
 
 import io
@@ -14,6 +13,11 @@ DEFAULT_API_URL = os.environ.get(
     "API_URL",
     "http://127.0.0.1:8000/predict"
 )
+
+# Upload limits
+MAX_UPLOAD_MB = 10
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+UPLOAD_ERROR = "Please upload a valid image under 10MB."
 
 st.set_page_config(
     page_title="Image Classifier",
@@ -80,20 +84,24 @@ st.subheader("📤 Upload Your Image")
 uploaded = st.file_uploader(
     "☁️ Drop your image here (JPG, PNG, WEBP)",
     type=["jpg", "jpeg", "png", "webp"],
-    help="Choose or drag and drop an image file.",
+    help="Choose or drag and drop an image file (max 10MB).",
 )
 
 if uploaded is not None:
 
+    # Check the file size first
+    if uploaded.size > MAX_UPLOAD_BYTES:
+        st.error(UPLOAD_ERROR)
+        st.stop()
+
     image_bytes = uploaded.getvalue()
 
+    # Check that the file is a real image
     try:
-        image = Image.open(
-            io.BytesIO(image_bytes)
-        ).convert("RGB")
+        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
 
-    except (OSError, ValueError):
-        st.error("Please upload a valid image file.")
+    except (OSError, ValueError, Image.DecompressionBombError):
+        st.error(UPLOAD_ERROR)
         st.stop()
 
     left, right = st.columns(2)
@@ -125,7 +133,13 @@ if uploaded is not None:
                 result = response.json()
 
             except httpx.HTTPStatusError as exc:
-                st.error(f"API error: {exc.response.text}")
+                if exc.response.status_code in (400, 413):
+                    st.error(UPLOAD_ERROR)
+                else:
+                    st.error(
+                        "Something went wrong on the server. "
+                        "Please try again."
+                    )
                 st.stop()
 
             except httpx.RequestError:

@@ -20,6 +20,11 @@ MODEL_PATH = ROOT / "models" / "best_model.keras"
 CLASSES = load_class_names()
 IMG_SIZE = (224, 224)
 
+# Upload limits
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10MB
+MAX_IMAGE_PIXELS = 50_000_000
+UPLOAD_ERROR = "Please upload a valid image under 10MB"
+
 app = FastAPI(title="Image Classifier API")
 
 model: Any | None = None
@@ -39,6 +44,25 @@ if MODEL_PATH.exists():
             model = None
 
 
+async def read_valid_image(file: UploadFile) -> Image.Image:
+    """Read an upload safely: it must be an image, under 10MB, and readable."""
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail=UPLOAD_ERROR)
+
+    # Read at most 10MB + 1 byte, so a huge file never fills the memory.
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=UPLOAD_ERROR)
+
+    try:
+        img = Image.open(io.BytesIO(data))
+        if img.width * img.height > MAX_IMAGE_PIXELS:
+            raise HTTPException(status_code=413, detail=UPLOAD_ERROR)
+        return img.convert("RGB")
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+        raise HTTPException(status_code=400, detail=UPLOAD_ERROR) from None
+
+
 @app.get("/")
 def home() -> dict[str, Any]:
     return {
@@ -50,13 +74,7 @@ def home() -> dict[str, Any]:
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)) -> dict[str, Any]:  # noqa: B008
-    if not file.content_type or not file.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="Please upload an image file")
-
-    try:
-        image = Image.open(io.BytesIO(await file.read())).convert("RGB")
-    except (UnidentifiedImageError, OSError, ValueError):
-        raise HTTPException(status_code=400, detail="Could not read the image") from None
+    image = await read_valid_image(file)
 
     try:
         result = cast(dict[str, Any], classify_image(image, model=model))
@@ -73,13 +91,7 @@ async def predict(file: UploadFile = File(...)) -> dict[str, Any]:  # noqa: B008
 
 @app.post("/explain")
 async def explain(file: UploadFile = File(...)) -> dict[str, Any]:  # noqa: B008
-    if not file.content_type or not file.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="Please upload an image file")
-
-    try:
-        image = Image.open(io.BytesIO(await file.read())).convert("RGB")
-    except (UnidentifiedImageError, OSError, ValueError):
-        raise HTTPException(status_code=400, detail="Could not read the image") from None
+    image = await read_valid_image(file)
 
     try:
         from src.gradcam import explain_prediction
