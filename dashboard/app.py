@@ -163,6 +163,68 @@ if uploaded is not None:
         "of the top 3 predicted categories."
     )
 
+    st.divider()
+
+    # Vansh's Task: Explainable AI (Grad-CAM Heatmap Toggle)
+    st.subheader("🔍 AI Model Explainability (Grad-CAM)")
+    show_gradcam = st.toggle(
+        "Show AI Focus Heatmap",
+        value=False,
+        help="Visual explanation showing which image regions the neural network focused on.",
+    )
+
+    if show_gradcam:
+        with st.spinner("Generating AI visual attention heatmap..."):
+            try:
+                import base64
+
+                explain_url = api_url.rsplit("/predict", 1)[0] + "/explain"
+                exp_resp = httpx.post(
+                    explain_url,
+                    files={
+                        "file": (
+                            uploaded.name,
+                            image_bytes,
+                            uploaded.type or "application/octet-stream",
+                        )
+                    },
+                    timeout=30.0,
+                )
+                if exp_resp.status_code == 200:
+                    heatmap_data = exp_resp.json()
+                    raw_b64 = heatmap_data.get("heatmap_base64", "")
+                    if raw_b64:
+                        heatmap_bytes = base64.b64decode(raw_b64)
+                        heatmap_img = Image.open(io.BytesIO(heatmap_bytes))
+
+                        col_orig, col_cam = st.columns(2)
+                        with col_orig:
+                            st.write("**Original Image**")
+                            st.image(image, use_container_width=True)
+                        with col_cam:
+                            st.write("**AI Focus Heatmap Overlay**")
+                            st.image(heatmap_img, use_container_width=True)
+
+                        st.caption(
+                            f"Warm highlighted areas (red/yellow) indicate visual patterns MobileNetV2 used to detect '{result['prediction'].title()}'."
+                        )
+                else:
+                    from src.gradcam import explain_prediction
+
+                    _, _, overlay_img = explain_prediction(image)
+                    col_orig, col_cam = st.columns(2)
+                    with col_orig:
+                        st.write("**Original Image**")
+                        st.image(image, use_container_width=True)
+                    with col_cam:
+                        st.write("**AI Focus Heatmap Overlay**")
+                        st.image(overlay_img, use_container_width=True)
+                    st.caption(
+                        f"Warm highlighted areas indicate visual patterns the model used to identify '{result['prediction'].title()}'."
+                    )
+            except (httpx.HTTPError, OSError, ValueError, RuntimeError) as e:
+                st.info(f"Grad-CAM note: {e}")
+
 else:
     st.info("Please upload an image to start classification.")
 
