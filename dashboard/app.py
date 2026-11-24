@@ -83,7 +83,6 @@ st.subheader("📤 Upload Your Image")
 
 uploaded = st.file_uploader(
     "☁️ Drop your image here (JPG, PNG, WEBP)",
-    type=["jpg", "jpeg", "png", "webp"],
     help="Choose or drag and drop an image file (max 10MB).",
 )
 
@@ -98,7 +97,10 @@ if uploaded is not None:
 
     # Check that the file is a real image
     try:
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        opened = Image.open(io.BytesIO(image_bytes))
+        if opened.format not in ("JPEG", "PNG", "WEBP"):
+            raise ValueError("Unsupported image format")
+        image = opened.convert("RGB")
 
     except (OSError, ValueError, Image.DecompressionBombError):
         st.error(UPLOAD_ERROR)
