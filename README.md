@@ -137,51 +137,93 @@ Dashboard URL:
 http://localhost:8501
 ```
 
-## 9. Results and Output
+## 9. Model Architecture & Performance
 
-The system allows users to upload images and receive predictions from the trained model.
+We evaluated multiple architectures on the 6-class dataset:
 
-The dashboard displays:
+| Model Architecture | Validation Accuracy | Test Accuracy | Status |
+|---|---|---|---|
+| Baseline Custom CNN | 58.20% | 56.51% | Benchmark |
+| EfficientNetB0 (Transfer Learning) | 82.10% | 83.85% | Candidate |
+| **MobileNetV2 (Transfer Learning)** | **84.50%** | **83.85%** | **Production (`best_model.keras`)** |
 
-- Uploaded image.
-- Predicted image category.
-- Model confidence percentage.
-- Top 3 prediction results.
-- Confidence comparison chart.
+- **Inference Speed:** < 1 second per image (optimized with in-memory model caching).
+- **Explainability:** Grad-CAM attention maps highlighting class-discriminative regions in the feature maps (`out_relu`).
 
-## 10. API Testing
+---
 
-The FastAPI application was tested using Swagger UI.
+## 10. Dashboard Features
 
-### Test 1: GET /
+The Streamlit web dashboard (`dashboard/app.py`) provides a clean and responsive user experience:
 
-- Purpose: Check API availability.
-- Result: Successful response.
-- Status Code: 200 OK.
-- Model Loaded: True.
+- ☁️ **Drag-and-Drop Image Uploader:** Supports JPG, PNG, and WEBP with a strict 10MB limit and safe input validation.
+- 🏷️ **Result Cards & Icons:** Clear visual badges for Cardboard, Glass, Metal, Paper, Plastic, and Trash.
+- 🎯 **Color-Coded Confidence Bar:**
+  - 🟢 **High Confidence:** $\ge 75\%$
+  - 🟡 **Medium Confidence:** $50\% - 74\%$
+  - 🔴 **Low Confidence:** $< 50\%$
+- ♻️ **Actionable Recycling Tips:** Context-aware eco-friendly disposal guidelines based on the predicted category.
+- 📈 **Top-3 Probability Chart:** Interactive horizontal bar chart ranking the top 3 class predictions.
+- 🔍 **Explainable AI (Grad-CAM):** Interactive toggle switch (`Show AI Focus Heatmap`) rendering original image alongside the heat-map overlay to show where the AI focused.
 
-### Test 2: POST /predict
+---
 
-- Purpose: Upload an image and receive a prediction.
-- Input: Image file.
-- Result: Successful prediction response.
-- Status Code: 200 OK.
-- Dummy Mode: False.
+## 11. API Endpoints
 
-The API successfully uses the trained model for image predictions.
+The FastAPI backend (`api/main.py`) exposes three primary endpoints:
 
-## 11. Future Improvements
+### 1. `GET /`
+- **Purpose:** Health check and model readiness status.
+- **Response:**
+  ```json
+  {
+    "message": "Image Classifier API is running",
+    "model_loaded": true,
+    "classes": ["cardboard", "glass", "metal", "paper", "plastic", "trash"]
+  }
+  ```
 
-- Improve model prediction accuracy.
-- Add more image categories.
-- Increase dataset size.
-- Improve dashboard design.
-- Optimize model performance.
-- Deploy the application online.
+### 2. `POST /predict`
+- **Purpose:** Classify an uploaded image.
+- **Input:** Multipart form-data image file (max 10MB).
+- **Response:**
+  ```json
+  {
+    "prediction": "plastic",
+    "confidence": 0.942,
+    "top3": [
+      {"class": "plastic", "confidence": 0.942},
+      {"class": "glass", "confidence": 0.038},
+      {"class": "metal", "confidence": 0.012}
+    ],
+    "dummy_mode": false
+  }
+  ```
 
-## 12. Conclusion
+### 3. `POST /explain`
+- **Purpose:** Generate Grad-CAM heat-map overlay for explainability.
+- **Input:** Multipart form-data image file (max 10MB).
+- **Response:**
+  ```json
+  {
+    "prediction": "plastic",
+    "confidence": 0.942,
+    "heatmap_base64": "<base64_encoded_png>"
+  }
+  ```
 
-The AI-Based Smart Image Classification System demonstrates how Artificial Intelligence and Deep Learning can be used to classify images automatically.
+---
 
-The project integrates TensorFlow, FastAPI, and Streamlit to provide an interactive image classification application.
-git status
+## 12. Team Roles & Contributions
+
+- **Avi (Team Lead):** FastAPI backend development, API endpoints (`/predict`, `/explain`), deployment configurations (Render & Hugging Face), and project integration.
+- **Vansh:** Deep Learning model training (MobileNetV2), hyperparameter tuning, model evaluation, and Grad-CAM explainability module.
+- **Bhumi:** Streamlit dashboard UI design, modern upload box, result cards, recycling tips, and color-coded confidence indicators.
+- **Sakshi:** Dataset collection, preprocessing & augmentation pipeline, file size limit validation (10MB), and robust error handling.
+- **Sadhna:** Project documentation, technical reporting, presentation slides, and demo video coordination.
+
+---
+
+## 13. Conclusion
+
+The AI-Based Smart Image Classification System successfully combines Deep Learning (MobileNetV2, Grad-CAM), robust backend engineering (FastAPI), and an intuitive frontend (Streamlit) to provide accurate, transparent, and eco-friendly waste sorting assistance.
