@@ -1,18 +1,15 @@
 """Professional Streamlit dashboard for the Image Classifier with FastAPI integration."""
 
+import html
 import io
 import os
-import html
 
 import httpx
 import pandas as pd
 import streamlit as st
 from PIL import Image
 
-DEFAULT_API_URL = os.environ.get(
-    "API_URL",
-    "http://127.0.0.1:8000/predict"
-)
+DEFAULT_API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000/predict")
 
 # Upload limits
 MAX_UPLOAD_MB = 10
@@ -28,10 +25,7 @@ st.set_page_config(
 # Main heading
 st.title("🖼️ Image Classification System")
 
-st.write(
-    "Upload an image and let the trained AI model "
-    "identify its category."
-)
+st.write("Upload an image and let the trained AI model identify its category.")
 
 # Sidebar configuration
 st.sidebar.header("⚙️ Configuration")
@@ -54,9 +48,7 @@ try:
         st.sidebar.warning("🟡 API Responded (Check model status)")
 
 except (httpx.HTTPError, OSError):
-    st.sidebar.info(
-        "ℹ️ Local/Remote API (Ensure FastAPI server is running)"
-    )
+    st.sidebar.info("ℹ️ Local/Remote API (Ensure FastAPI server is running)")
 
 st.divider()
 
@@ -87,7 +79,6 @@ uploaded = st.file_uploader(
 )
 
 if uploaded is not None:
-
     # Check the file size first
     if uploaded.size > MAX_UPLOAD_BYTES:
         st.error(UPLOAD_ERROR)
@@ -117,7 +108,6 @@ if uploaded is not None:
         st.subheader("📊 Prediction Results")
 
         with st.spinner("AI model is analyzing your image..."):
-
             try:
                 response = httpx.post(
                     api_url,
@@ -138,10 +128,7 @@ if uploaded is not None:
                 if exc.response.status_code in (400, 413):
                     st.error(UPLOAD_ERROR)
                 else:
-                    st.error(
-                        "Something went wrong on the server. "
-                        "Please try again."
-                    )
+                    st.error("Something went wrong on the server. Please try again.")
                 st.stop()
 
             except httpx.RequestError:
@@ -158,10 +145,7 @@ if uploaded is not None:
         prediction = str(result["prediction"]).strip()
         category = prediction.title()
 
-        confidence = max(
-            0.0,
-            min(1.0, float(result["confidence"]))
-        )
+        confidence = max(0.0, min(1.0, float(result["confidence"])))
 
         safe_category = html.escape(category)
 
@@ -177,7 +161,7 @@ if uploaded is not None:
 
         tip = recycling_tips.get(
             prediction.lower(),
-            "♻️ Separate this item according to your local recycling guidelines."
+            "♻️ Separate this item according to your local recycling guidelines.",
         )
 
         # Color-coded confidence bar
@@ -196,24 +180,20 @@ if uploaded is not None:
 
         card1, card2 = st.columns(2)
 
-        with card1:
-            with st.container(border=True):
-                st.markdown("### 🏷️ Predicted Category")
-                st.markdown(f"## {safe_category}")
+        with card1, st.container(border=True):
+            st.markdown("### 🏷️ Predicted Category")
+            st.markdown(f"## {safe_category}")
 
-                st.markdown("**♻️ Recycling Tip**")
-                st.info(tip)
+            st.markdown("**♻️ Recycling Tip**")
+            st.info(tip)
 
-        with card2:
-            with st.container(border=True):
-                st.markdown("### 🎯 Model Confidence")
+        with card2, st.container(border=True):
+            st.markdown("### 🎯 Model Confidence")
 
-                st.markdown(
-                    f"## {confidence:.2%}"
-                )
+            st.markdown(f"## {confidence:.2%}")
 
-                st.markdown(
-                    f"""
+            st.markdown(
+                f"""
                     <div style="
                         width: 100%;
                         background-color: #e5e7eb;
@@ -236,8 +216,8 @@ if uploaded is not None:
                         {confidence_label}
                     </p>
                     """,
-                    unsafe_allow_html=True,
-                )
+                unsafe_allow_html=True,
+            )
 
         st.caption(
             "🤖 Actual trained model"
@@ -252,15 +232,12 @@ if uploaded is not None:
 
     top3 = result["top3"]
 
-    chart_data = pd.DataFrame({
-        "Class": [
-            item["class"].title() for item in top3
-        ],
-        "Confidence (%)": [
-            round(item["confidence"] * 100, 2)
-            for item in top3
-        ],
-    })
+    chart_data = pd.DataFrame(
+        {
+            "Class": [item["class"].title() for item in top3],
+            "Confidence (%)": [round(item["confidence"] * 100, 2) for item in top3],
+        }
+    )
 
     chart_data = chart_data.sort_values(
         by="Confidence (%)",
@@ -276,8 +253,7 @@ if uploaded is not None:
     )
 
     st.caption(
-        "The chart shows the confidence score "
-        "of the top 3 predicted categories."
+        "The chart shows the confidence score of the top 3 predicted categories."
     )
 
     st.divider()
@@ -347,7 +323,4 @@ else:
 
 st.divider()
 
-st.caption(
-    "Image Classification System | Powered by TensorFlow, "
-    "FastAPI and Streamlit"
-)
+st.caption("Image Classification System | Powered by TensorFlow, FastAPI and Streamlit")
