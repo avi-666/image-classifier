@@ -68,7 +68,12 @@ def overlay_gradcam(
 ) -> Image.Image:
     """Superimpose the Grad-CAM heatmap onto the original PIL image."""
     heatmap = np.uint8(255 * heatmap)
-    jet = cm.get_cmap(colormap_name)
+    try:
+        import matplotlib
+
+        jet = matplotlib.colormaps[colormap_name]
+    except (AttributeError, KeyError):
+        jet = cm.get_cmap(colormap_name)
 
     jet_colors = jet(np.arange(256))[:, :3]
     jet_heatmap = jet_colors[heatmap]
