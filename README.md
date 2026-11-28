@@ -154,17 +154,18 @@ We evaluated multiple architectures on the 6-class dataset:
 
 ## 10. Dashboard Features
 
-The Streamlit web dashboard (`dashboard/app.py`) provides a clean and responsive user experience:
+The Streamlit web dashboard (`dashboard/app.py`) provides an intuitive, modern, and user-centric experience:
 
-- ☁️ **Drag-and-Drop Image Uploader:** Supports JPG, PNG, and WEBP with a strict 10MB limit and safe input validation.
-- 🏷️ **Result Cards & Icons:** Clear visual badges for Cardboard, Glass, Metal, Paper, Plastic, and Trash.
-- 🎯 **Color-Coded Confidence Bar:**
-  - 🟢 **High Confidence:** $\ge 75\%$
-  - 🟡 **Medium Confidence:** $50\% - 74\%$
-  - 🔴 **Low Confidence:** $< 50\%$
-- ♻️ **Actionable Recycling Tips:** Context-aware eco-friendly disposal guidelines based on the predicted category.
-- 📈 **Top-3 Probability Chart:** Interactive horizontal bar chart ranking the top 3 class predictions.
-- 🔍 **Explainable AI (Grad-CAM):** Interactive toggle switch (`Show AI Focus Heatmap`) rendering original image alongside the heat-map overlay to show where the AI focused.
+- 🌿 **Modern EcoSort Hero Header:** Clean gradient banner displaying badges for all 6 categories (Cardboard, Glass, Metal, Paper, Plastic, Trash).
+- 📁 **Drag-and-Drop Image Uploader:** Supports JPG, PNG, and WEBP with a strict 10MB limit and safe input validation.
+- 🎯 **Intuitive Result Presentation (Clean Cards, No Complex Charts):**
+  - **Detected Item Badge:** Large category icon and clean title with deep learning categorization.
+  - **Match Accuracy Pill:** Color-coded status badge (🟢 High $\ge 75\%$, 🟡 Moderate $50\% - 74\%$, 🔴 Low $< 50\%$).
+  - 🗑️ **Target Disposal Bin Guide:** Explicit bin recommendations (Blue for Paper/Cardboard, Green for Glass, Yellow for Plastics/Metals, Black for Trash).
+  - ✅ **Actionable Handling Steps:** Practical instructions (e.g., flatten boxes, rinse cans, remove caps).
+  - 💡 **Environmental Impact Fact:** Educational eco-facts for every material.
+  - 🏷️ **Alternative Class Chips:** Sleek, compact pill badges for secondary predictions replacing clunky bar charts.
+- 🔍 **Explainable AI (Grad-CAM):** Interactive toggle switch (`Reveal AI Focus Heatmap`) rendering original image alongside the heat-map overlay to show where the AI focused.
 
 ---
 
