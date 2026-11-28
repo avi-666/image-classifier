@@ -1,10 +1,10 @@
-# AI-Based Smart Image Classification System
+# OmniVision AI — Universal Image Identifier & Smart Assistant
 
 ## 1. Project Introduction
 
-The AI-Based Smart Image Classification System is a machine learning project that automatically identifies and classifies uploaded images into different categories using a trained deep learning model.
+**OmniVision AI** is a state-of-the-art Deep Learning visual intelligence system capable of identifying **any real-world object** from an uploaded photo. It spans over 1,000 distinct real-world categories across animals, foods, gadgets, vehicles, apparel, furniture, and packaging, while automatically providing smart domain categorization, actionable handling instructions, and recycling bin guidance.
 
-The system provides predictions through a user-friendly Streamlit dashboard connected to a FastAPI backend.
+The system features an interactive, modern Streamlit web application powered by high-performance FastAPI backends with integrated Grad-CAM visual explainability.
 
 ## 2. Problem Statement
 
