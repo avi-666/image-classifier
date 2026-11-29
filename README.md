@@ -1,10 +1,10 @@
-# OmniVision AI — Universal Image Identifier & Smart Assistant
+# LensIQ — Visual Object & Material Identifier
 
 ## 1. Project Introduction
 
-**OmniVision AI** is a state-of-the-art Deep Learning visual intelligence system capable of identifying **any real-world object** from an uploaded photo. It spans over 1,000 distinct real-world categories across animals, foods, gadgets, vehicles, apparel, furniture, and packaging, while automatically providing smart domain categorization, actionable handling instructions, and recycling bin guidance.
+**LensIQ** is a clean, modern visual intelligence web application designed to identify **any real-world object** from an uploaded photo. It spans over 1,000 categories across animals, foods, gadgets, vehicles, apparel, furniture, and packaging, while automatically providing smart domain categorization, actionable handling instructions, and recycling bin guidance.
 
-The system features an interactive, modern Streamlit web application powered by high-performance FastAPI backends with integrated Grad-CAM visual explainability.
+The application features an elegant, editorial user interface crafted with Streamlit, powered by high-performance FastAPI backends and integrated visual model attention maps.
 
 ## 2. Problem Statement
 
