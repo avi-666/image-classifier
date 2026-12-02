@@ -53,7 +53,11 @@ if MODEL_PATH.exists():
 
 async def read_valid_image(file: UploadFile) -> Image.Image:
     """Read an upload safely: it must be an image, under 10MB, and readable."""
-    if not file.content_type or not file.content_type.startswith("image/"):
+    if (
+        file.content_type
+        and file.content_type != "application/octet-stream"
+        and not file.content_type.startswith("image/")
+    ):
         raise HTTPException(status_code=400, detail=UPLOAD_ERROR)
 
     # Read at most 10MB + 1 byte, so a huge file never fills the memory.

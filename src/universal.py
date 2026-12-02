@@ -49,7 +49,7 @@ def format_class_name(raw_name: str) -> str:
 
 
 def determine_domain_and_guide(class_name: str) -> dict[str, str]:
-    """Map any ImageNet class into an intuitive domain, icon, bin, and guide."""
+    """Map any ImageNet class into a human-friendly category and practical guidance."""
     c = class_name.lower()
 
     # Animals & Pets
@@ -60,17 +60,18 @@ def determine_domain_and_guide(class_name: str) -> dict[str, str]:
         "fish", "goldfish", "shark", "whale", "dolphin", "turtle", "frog",
         "horse", "elephant", "bear", "lion", "tiger", "leopard", "cheetah",
         "monkey", "gorilla", "chimpanzee", "rabbit", "hare", "hamster",
-        "mouse", "rat", "squirrel", "snake", "lizard", "butterfly", "bee"
+        "mouse", "rat", "squirrel", "snake", "lizard", "butterfly", "bee",
+        "persian", "siamese", "egyptian_cat", "spaniel", "collie", "corgi",
     ]
     if any(k in c for k in animal_keywords):
         return {
-            "domain": "Living Animal / Pet",
+            "domain": "Animal or pet",
             "icon": "🐾",
-            "bin": "Living Being (Not Waste!)",
+            "bin": "Living animal — keep safe and cared for",
             "bin_color": "#16a34a",
             "bin_bg": "#dcfce7",
-            "action": "Give water, food, and affection! This is a living creature, not waste.",
-            "fact": "Pets reduce stress, increase dopamine, and improve cardiovascular health in humans.",
+            "action": "Make sure they have fresh water, food, and a safe environment.",
+            "fact": "Spending time around pets is linked to lower stress and better everyday mood.",
         }
 
     # Food, Fruits, Vegetables & Beverages
@@ -79,17 +80,18 @@ def determine_domain_and_guide(class_name: str) -> dict[str, str]:
         "pizza", "burger", "sandwich", "hotdog", "burrito", "bagel", "pretzel",
         "bread", "pasta", "soup", "salad", "broccoli", "carrot", "cucumber",
         "mushroom", "corn", "potato", "french_loaf", "espresso", "coffee",
-        "tea", "ice_cream", "cake", "cookie", "chocolate", "cheese", "egg"
+        "tea", "ice_cream", "cake", "cookie", "chocolate", "cheese", "egg",
+        "granny_smith", "pomegranate", "fig", "mango", "guava", "bell_pepper",
     ]
     if any(k in c for k in food_keywords):
         return {
-            "domain": "Food, Beverage & Organics",
+            "domain": "Food & drink",
             "icon": "🍎",
-            "bin": "Green Compost Bin (Organic Waste)",
+            "bin": "Green compost bin (for scraps or leftovers)",
             "bin_color": "#15803d",
             "bin_bg": "#dcfce7",
-            "action": "Consume before expiry if fresh. For leftover scraps, peelings, or waste, compost in your Green Organics Bin.",
-            "fact": "Composting food waste prevents methane gas generation in landfills and creates nutrient-rich soil.",
+            "action": "Enjoy while fresh. When tossing peels, cores, or leftovers, put them in compost rather than general trash.",
+            "fact": "Composting food scraps keeps methane out of landfills and enriches garden soil.",
         }
 
     # Electronics & Gadgets
@@ -97,17 +99,18 @@ def determine_domain_and_guide(class_name: str) -> dict[str, str]:
         "laptop", "notebook", "computer", "keyboard", "mouse", "desktop",
         "cellular", "telephone", "phone", "screen", "monitor", "television",
         "ipod", "radio", "speaker", "camera", "lens", "headphone", "earphone",
-        "printer", "joystick", "remote", "modem", "hard_disc", "calculator"
+        "printer", "joystick", "remote", "modem", "hard_disc", "calculator",
+        "hand-held_computer", "reflex_camera",
     ]
     if any(k in c for k in electronic_keywords):
         return {
-            "domain": "Electronics & Tech Hardware",
+            "domain": "Electronics",
             "icon": "💻",
-            "bin": "E-Waste Certified Collection Center",
+            "bin": "E-waste drop-off (do not put in household trash)",
             "bin_color": "#7c3aed",
             "bin_bg": "#f3e8ff",
-            "action": "Do NOT discard in household trash. Electronics contain valuable gold, copper, and hazardous lithium batteries. Bring to an authorized e-waste drop-off.",
-            "fact": "Recycling 1 million cell phones recovers 35,000 lbs of copper, 772 lbs of silver, and 75 lbs of gold.",
+            "action": "Take old or broken devices to an authorized e-waste center or electronics store trade-in—batteries and circuit boards shouldn't go to landfills.",
+            "fact": "Circuit boards contain recoverable copper, silver, and gold that can be reused in new hardware.",
         }
 
     # Vehicles & Transportation
@@ -115,93 +118,95 @@ def determine_domain_and_guide(class_name: str) -> dict[str, str]:
         "car", "automobile", "sports_car", "cab", "convertible", "jeep",
         "limousine", "minivan", "bus", "truck", "trailer", "ambulance",
         "bicycle", "mountain_bike", "motorcycle", "scooter", "airliner",
-        "airplane", "helicopter", "boat", "canoe", "submarine", "train", "locomotive"
+        "airplane", "helicopter", "boat", "canoe", "submarine", "train", "locomotive",
     ]
     if any(k in c for k in vehicle_keywords):
         return {
-            "domain": "Vehicle & Transportation",
+            "domain": "Vehicle & transport",
             "icon": "🚗",
-            "bin": "Automotive Scrapyard / Maintenance Facility",
+            "bin": "Auto salvage or repair shop",
             "bin_color": "#0284c7",
             "bin_bg": "#e0f2fe",
-            "action": "Keep in roadworthy condition. For end-of-life disposal, take to certified automotive dismantlers for safe oil, battery, and metal salvage.",
-            "fact": "Nearly 86% of a vehicle's material content by weight is recycled and reused in new manufacturing.",
+            "action": "Keep up with regular servicing. Scrap parts, tires, and used oil should go through licensed automotive recyclers.",
+            "fact": "Over 80% of a typical car's steel and aluminum is recycled when retired.",
         }
 
     # Clothing, Apparel & Shoes
     clothing_keywords = [
         "shoe", "sneaker", "boot", "sandal", "sock", "glove", "hat", "cap",
         "shirt", "jersey", "t-shirt", "suit", "coat", "jacket", "jean",
-        "dress", "skirt", "tie", "sunglasses", "backpack", "purse", "wallet", "umbrella"
+        "dress", "skirt", "tie", "sunglasses", "backpack", "purse", "wallet", "umbrella",
+        "running_shoe", "sweatshirt", "cardigan",
     ]
     if any(k in c for k in clothing_keywords):
         return {
-            "domain": "Apparel, Footwear & Accessories",
+            "domain": "Clothing & accessories",
             "icon": "👟",
-            "bin": "Textile Recycling / Clothing Donation Bin",
+            "bin": "Donation drop-off or textile recycling",
             "bin_color": "#d97706",
             "bin_bg": "#fef3c7",
-            "action": "If still in wearable condition, donate to charity or thrift stores. Damaged textiles can be dropped into textile recycling boxes.",
-            "fact": "Reusing clothes for just 9 extra months reduces their carbon, waste, and water footprints by 20-30%.",
+            "action": "If it's still wearable, donate or pass it on. Worn-out fabrics can go into local textile recycling bins.",
+            "fact": "Extending a garment's life by just nine months cuts its carbon and water footprint by about a quarter.",
         }
 
     # Furniture & Home Interior
     furniture_keywords = [
         "chair", "table", "desk", "sofa", "couch", "bed", "wardrobe",
-        "bookcase", "lamp", "mirror", "clock", "pillow", "cushion", "rug", "curtain"
+        "bookcase", "lamp", "mirror", "clock", "pillow", "cushion", "rug", "curtain",
     ]
     if any(k in c for k in furniture_keywords):
         return {
-            "domain": "Household Furniture & Interior",
+            "domain": "Home & furniture",
             "icon": "🛋️",
-            "bin": "Bulky Waste Collection / Furniture Donation",
+            "bin": "Donation pickup or bulky-item collection",
             "bin_color": "#0891b2",
             "bin_bg": "#cffafe",
-            "action": "Donate usable items. For broken furniture, schedule municipal bulky-waste collection or salvage timber/metal parts.",
-            "fact": "Refurbishing existing furniture uses 80% less energy than manufacturing brand-new pieces.",
+            "action": "Good-condition pieces can go to local charities or secondhand marketplaces; broken items go via municipal bulky pickup.",
+            "fact": "Repairing or refinishing furniture uses roughly 80% less energy than building new pieces from scratch.",
         }
 
     # Plants, Flora & Nature
     nature_keywords = [
         "flower", "rose", "daisy", "tulip", "orchid", "tree", "plant",
-        "cactus", "grass", "leaf", "pot", "vase"
+        "cactus", "grass", "leaf", "pot", "vase",
     ]
     if any(k in c for k in nature_keywords):
         return {
-            "domain": "Flora, Plant & Nature",
+            "domain": "Plants & nature",
             "icon": "🪴",
-            "bin": "Garden / Green Compost",
+            "bin": "Garden compost or green yard waste",
             "bin_color": "#16a34a",
             "bin_bg": "#dcfce7",
-            "action": "Water regularly and give adequate sunlight. For pruned dead branches or leaves, place in green yard-waste collection.",
-            "fact": "Indoor houseplants can filter volatile organic compounds (VOCs) and significantly purify indoor air.",
+            "action": "Pruned stems, dried leaves, and dead blooms break down cleanly in yard-waste bins or home compost.",
+            "fact": "Houseplants naturally trap dust and add a bit of humidity to indoor rooms.",
         }
 
     # Recyclable Containers & Packaging
     packaging_keywords = [
         "bottle", "can", "carton", "box", "package", "packet", "wrapper",
-        "container", "jar", "jug", "cup", "mug", "plate", "envelope"
+        "container", "jar", "jug", "cup", "mug", "plate", "envelope",
+        "water_bottle", "pop_bottle", "beer_bottle", "wine_bottle", "pill_bottle",
     ]
     if any(k in c for k in packaging_keywords):
         return {
-            "domain": "Packaging & Consumer Container",
+            "domain": "Packaging & containers",
             "icon": "📦",
-            "bin": "Dry Recyclables Bin (Blue/Yellow/Green)",
+            "bin": "Dry recycling bin (plastic, glass, metal, or paper)",
             "bin_color": "#2563eb",
             "bin_bg": "#dbeafe",
-            "action": "Empty liquids completely, rinse clean, and sort into paper, plastic, glass, or metal recycling bins.",
-            "fact": "Recycling common consumer containers saves millions of barrels of oil and prevents plastic pollution.",
+            "action": "Empty and give it a quick rinse first, then sort into plastic, glass, metal, or paper recycling.",
+            "fact": "Rinsing containers stops food residue from spoiling an entire batch of recyclables.",
         }
 
     # Default / General Physical Object
     return {
-        "domain": "General Real-World Object",
+        "domain": "Everyday item",
         "icon": "🔍",
-        "bin": "Standard Sorting / Municipal Guidance",
+        "bin": "Check material before tossing",
         "bin_color": "#475569",
         "bin_bg": "#f1f5f9",
-        "action": "Examine material composition (metal, plastic, wood, fiber) and sort according to your local municipal guidelines.",
-        "fact": "Practicing the 3 R's — Reduce, Reuse, Recycle — helps conserve Earth's finite resources.",
+        "action": "Look at what it's mostly made of (metal, plastic, wood, or paper) and sort it according to your local recycling rules.",
+        "fact": "Keeping clean recyclables separate from wet trash makes sorting far more effective.",
     }
 
 

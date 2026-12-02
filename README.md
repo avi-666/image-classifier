@@ -1,10 +1,10 @@
-# LensIQ — Visual Object & Material Identifier
+# Photo Identifier — Smart Object & Material Sorting App
 
 ## 1. Project Introduction
 
-**LensIQ** is a clean, modern visual intelligence web application designed to identify **any real-world object** from an uploaded photo. It spans over 1,000 categories across animals, foods, gadgets, vehicles, apparel, furniture, and packaging, while automatically providing smart domain categorization, actionable handling instructions, and recycling bin guidance.
+**Photo Identifier** is a visual recognition web application designed to identify **everyday objects, food, pets, electronics, packaging, and materials** from a single photo. Built on a 1,000-class MobileNetV2 vision engine paired with our trained 6-class recycling model (`best_model.keras`), it turns an uploaded or camera-captured photo into plain-language guidance on what the item is and how to handle or recycle it.
 
-The application features an elegant, editorial user interface crafted with Streamlit, powered by high-performance FastAPI backends and integrated visual model attention maps.
+The app uses a clean, accessible Streamlit interface with dual light/dark theming (`.streamlit/config.toml`), backed by FastAPI and optional Grad-CAM visual attention overlays.
 
 ## 2. Problem Statement
 
@@ -154,18 +154,15 @@ We evaluated multiple architectures on the 6-class dataset:
 
 ## 10. Dashboard Features
 
-The Streamlit web dashboard (`dashboard/app.py`) provides an intuitive, modern, and user-centric experience:
+The Streamlit web app (`dashboard/app.py`) uses native theming (`.streamlit/config.toml`) and plain-language UI design:
 
-- 🌿 **Modern EcoSort Hero Header:** Clean gradient banner displaying badges for all 6 categories (Cardboard, Glass, Metal, Paper, Plastic, Trash).
-- 📁 **Drag-and-Drop Image Uploader:** Supports JPG, PNG, and WEBP with a strict 10MB limit and safe input validation.
-- 🎯 **Intuitive Result Presentation (Clean Cards, No Complex Charts):**
-  - **Detected Item Badge:** Large category icon and clean title with deep learning categorization.
-  - **Match Accuracy Pill:** Color-coded status badge (🟢 High $\ge 75\%$, 🟡 Moderate $50\% - 74\%$, 🔴 Low $< 50\%$).
-  - 🗑️ **Target Disposal Bin Guide:** Explicit bin recommendations (Blue for Paper/Cardboard, Green for Glass, Yellow for Plastics/Metals, Black for Trash).
-  - ✅ **Actionable Handling Steps:** Practical instructions (e.g., flatten boxes, rinse cans, remove caps).
-  - 💡 **Environmental Impact Fact:** Educational eco-facts for every material.
-  - 🏷️ **Alternative Class Chips:** Sleek, compact pill badges for secondary predictions replacing clunky bar charts.
-- 🔍 **Explainable AI (Grad-CAM):** Interactive toggle switch (`Reveal AI Focus Heatmap`) rendering original image alongside the heat-map overlay to show where the AI focused.
+- **Upload or Camera Capture:** Segmented control to switch smoothly between dragging/browsing a photo file (JPG, PNG, WEBP up to 10 MB) or snapping one with the camera.
+- **Light & Dark Theme Support:** Adaptive neutral palette (`Plus Jakarta Sans` typography, high-contrast surfaces, crisp borders) supporting both light and dark modes natively.
+- **Clear, Plain-Language Results:**
+  - **Confidence & Category Badges:** Native badges (`Strong match`, `Likely match`, `Best guess`) alongside the detected category group.
+  - **Where It Goes & What To Do:** Direct, human-friendly guidance (e.g., compost, dry recycling, e-waste drop-off, or care notes for living pets) without cluttered charts.
+  - **Close Alternatives:** Subtle badges for secondary visual matches when relevant.
+- **Lazy Attention Map (`See which parts of the photo stood out`):** Expandable Grad-CAM visual inspection panel that highlights influential shapes and textures only when opened.
 
 ---
 
