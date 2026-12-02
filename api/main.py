@@ -44,9 +44,9 @@ if MODEL_PATH.exists():
             model = None
 
     try:
-        from src.universal import get_universal_model
+        from src.universal import warmup_detectors
 
-        get_universal_model()
+        warmup_detectors()
     except (OSError, ValueError, RuntimeError, TypeError):
         pass
 
@@ -103,6 +103,7 @@ async def predict(file: UploadFile = File(...)) -> dict[str, Any]:  # noqa: B008
             "action": u_res["action"],
             "fact": u_res["fact"],
             "top_alternatives": u_res["top_alternatives"],
+            "detected_objects": u_res["detected_objects"],
             "waste_info": u_res["waste_info"],
             "top3": [
                 {"class": u_res["object_name"], "confidence": u_res["confidence"]}

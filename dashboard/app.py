@@ -96,15 +96,15 @@ with st.sidebar:
     status_color, status_text = check_backend_status(api_url)
     st.badge(status_text, color=status_color)
     st.caption(
-        "Supports household items, food, pets, electronics, vehicles, plants, and recyclables."
+        "Supports people, pets, food, electronics, vehicles, plants, everyday items, and recyclables."
     )
 
 
 # Main header — calm, plain-language entry point
 st.title("Photo Identifier", anchor=False)
 st.caption(
-    "Add a photo of anything around you — food, pets, gadgets, packaging, or everyday items — "
-    "to see what it is and how to handle or recycle it."
+    "Add a photo of anything around you — people, pets, food, gadgets, packaging, or everyday items — "
+    "to see what it is and get practical next steps."
 )
 
 source_options = {
@@ -188,8 +188,10 @@ target_bin = str(result.get("target_bin", "Check material before tossing"))
 action = str(result.get("action", "Look at what it's mostly made of before sorting."))
 fact = str(result.get("fact", ""))
 top_alternatives = result.get("top_alternatives", [])
+detected_objects = result.get("detected_objects", [])
 
 match_text, match_color = confidence_label(confidence)
+is_living = domain in ("People & portraits", "Animal or pet")
 
 # Side-by-side result view
 col_photo, col_details = st.columns([1, 1.35], gap="large")
@@ -211,10 +213,20 @@ with col_details:
             f":gray-badge[{domain}]"
         )
         st.subheader(object_name, anchor=False)
-        st.markdown(f"**Where it goes:** {target_bin}")
-        st.markdown(f"**What to do:** {action}")
+        if is_living:
+            st.markdown(f"**Subject:** {target_bin}")
+            st.markdown(f"**Summary:** {action}")
+        else:
+            st.markdown(f"**Where it goes:** {target_bin}")
+            st.markdown(f"**What to do:** {action}")
         if fact:
             st.caption(fact)
+
+    if detected_objects:
+        spotted_badges = " ".join(
+            f":gray-badge[{obj}]" for obj in detected_objects
+        )
+        st.markdown(f"Also spotted in this photo: {spotted_badges}")
 
     sensible_alts = [
         alt for alt in top_alternatives if float(alt.get("confidence", 0.0)) >= 0.03
